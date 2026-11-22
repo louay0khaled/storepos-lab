@@ -1,0 +1,20 @@
+# StorePOS baseline profile (1.5 Stage D) — the startup + first-sale
+# path, hand-authored from the app's own class list (no device was
+# available to record one; rules are class-level, the safe subset).
+# Packaged into the release by androidx.profileinstaller.
+Lcom/louay/storepos/StorePosApp;
+Lcom/louay/storepos/MainActivity;
+Lcom/louay/storepos/AppContainer;
+Lcom/louay/storepos/ui/navigation/AppNavKt;
+Lcom/louay/storepos/ui/navigation/BottomNavBarKt;
+Lcom/louay/storepos/ui/pos/PosScreenKt;
+Lcom/louay/storepos/ui/dashboard/DashboardScreenKt;
+Lcom/louay/storepos/ui/theme/ThemeKt;
+Lcom/louay/storepos/ui/theme/TypeKt;
+Lcom/louay/storepos/data/local/AppDatabase_Impl;
+Lcom/louay/storepos/data/repo/StoreRepository;
+Lcom/louay/storepos/data/repo/SalesRepository;
+Lcom/louay/storepos/data/repo/PurchaseRepository;
+Lcom/louay/storepos/data/session/SessionRepository;
+Lcom/louay/storepos/data/session/SettingsRepository;
+Lcom/louay/storepos/data/session/LicenseManager;

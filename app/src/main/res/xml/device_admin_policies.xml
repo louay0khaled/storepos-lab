@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tablet 1.0 (experimental kiosk): the declared policy set for the
+     DeviceAdminReceiver. Device Owner powers (Lock Task packages, user
+     restrictions, persistent HOME) do not come from this list — they are
+     granted by the device-owner role itself; this file only satisfies
+     the BIND_DEVICE_ADMIN meta-data contract. -->
+<device-admin xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-policies>
+        <limit-password />
+        <watch-login />
+        <reset-password />
+        <force-lock />
+        <wipe-data />
+        <expire-password />
+        <encrypted-storage />
+        <disable-camera />
+    </uses-policies>
+</device-admin>

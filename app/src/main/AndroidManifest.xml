@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- INTERNET (v1.2, Phase-0 prototype): used ONLY by the optional
+         exchange-rate fetcher — a hidden WebView that opens «الليرة اليوم»
+         (sp-today.com) to read the USD buy/sell rates. Nothing else in the
+         app uses the network; the app was fully offline (no INTERNET
+         permission at all) by design up to v1.1.1. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- In-app updater (1.5 Stage C2): lets the app hand an update APK
+         it downloaded to the system package installer. The install
+         itself still requires the user's confirming tap in the system
+         dialog — there is no silent install for non-Play apps. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Tablet 1.0 (experimental kiosk): the boot receiver relaunches
+         the app after a reboot on a dedicated tablet, so the terminal
+         comes back by itself (see kiosk/BootReceiver.kt). -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Battery-exemption REQUEST (v1.3-dev.7, owner: «عطي التطبيق اذن
+         استخدام البطارية بدون قيود لحل مشكلة تعليق الرفع»): an app
+         cannot exempt ITSELF — this permission only lets it ASK through
+         the system's official dialog (Settings cloud section). Granted,
+         it keeps WorkManager + in-process uploads from being frozen by
+         Doze/OEM battery managers. -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- Legacy external-storage write, only for exporting backups on Android 8/9 (API 26-28). -->
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28" />
+
+    <!-- Fingerprint unlock (v1.9): a NORMAL install-time permission — no runtime
+         prompt, no data leaves the device; the system prompt does the matching. -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+
+    <!-- In-app barcode scanning (v1.5) uses the camera directly; product photos still
+         go through the system camera app. Runtime permission is requested in Arabic
+         at each scan entry point, and scanning degrades gracefully when denied. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+
+    <!-- Camera is used for barcode scanning and product photos; still optional hardware. -->
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
+
+    <!-- Voice input for the assistant (Wave C task 7): the platform speech
+         recognizer records through the microphone. Requested in Arabic at
+         the mic tap, and the assistant degrades gracefully when denied
+         or when no recognizer exists — the mic is optional hardware. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-feature
+        android:name="android.hardware.microphone"
+        android:required="false" />
+
+    <!-- Bluetooth thermal printer (v1.6): legacy permission capped at API 30, the
+         runtime BLUETOOTH_CONNECT for API 31+. No location permission: only
+         already-bonded devices are listed, never a discovery scan. -->
+    <uses-permission
+        android:name="android.permission.BLUETOOTH"
+        android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-feature
+        android:name="android.hardware.bluetooth"
+        android:required="false" />
+
+    <application
+        android:name=".StorePosApp"
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.StorePOS"
+        tools:targetApi="34">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:lockTaskMode="if_whitelisted"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Fingerprint prompt host (v1.9.1): a transparent, launcher-free
+             FragmentActivity island that exists only to anchor the system
+             BiometricPrompt for AuthScreen. It must NOT be merged into
+             MainActivity — as a FragmentActivity, the main activity's class
+             rejected every activity-result request code in the app (see
+             BiometricPromptActivity's class doc). Config changes are masked:
+             the host lives only while the prompt is up, and re-creating it
+             mid-prompt would orphan the prompt's result callback. -->
+        <activity
+            android:name=".ui.auth.BiometricPromptActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|locale|layoutDirection|fontScale|density"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:theme="@style/Theme.StorePOS.BiometricPrompt" />
+
+        <!-- Lock hook (v1.9.2): a do-nothing started service whose only
+             job is receiving onTaskRemoved when the owner swipes the app
+             away from Recents, so the session locks. stopWithTask="false"
+             keeps it alive long enough to get that callback. It never
+             runs in the background for any other purpose. -->
+        <service
+            android:name=".LockOnTaskRemovedService"
+            android:exported="false"
+            android:stopWithTask="false" />
+
+        <!-- Tablet 1.0 (experimental kiosk): the Device Policy
+             Controller anchor. The system activates this receiver when
+             the app is provisioned as Device Owner (QR after a factory
+             reset, or `adb shell dpm set-device-owner
+             com.louay.storepos/.kiosk.KioskAdminReceiver`). Until then
+             it is inert — the phone product never touches it. -->
+        <receiver
+            android:name=".kiosk.KioskAdminReceiver"
+            android:exported="true"
+            android:permission="android.permission.BIND_DEVICE_ADMIN">
+            <meta-data
+                android:name="android.app.device_admin"
+                android:resource="@xml/device_admin_policies" />
+            <intent-filter>
+                <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Tablet 1.0: relaunch after reboot on a dedicated tablet
+             (armed kiosk only — see kiosk/BootReceiver.kt). -->
+        <receiver
+            android:name=".kiosk.BootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+    </application>
+
+</manifest>

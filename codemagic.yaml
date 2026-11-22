@@ -1,0 +1,26 @@
+workflows:
+  storepos-android:
+    name: StorePOS Android (متجري POS)
+    max_build_duration: 60
+    instance_type: linux_x2
+    environment:
+      java: 17
+      vars:
+        ANDROID_SDK_ROOT: /usr/lib/android-sdk
+    scripts:
+      - name: Generate Gradle wrapper (if missing)
+        script: |
+          if [ ! -f gradlew ]; then
+            gradle wrapper --gradle-version 8.7 --distribution-type bin
+          fi
+          chmod +x gradlew
+      - name: Build debug and release APKs
+        script: |
+          ./gradlew assembleDebug assembleRelease
+    artifacts:
+      - app/build/outputs/apk/**/*.apk
+    publishing:
+      email:
+        notify:
+          success: false
+          failure: false

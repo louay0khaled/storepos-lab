@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 1.5-A1: dark-mode window chrome — the artisan dark background
+         (#221407, artisanDarkScheme) instead of light bars over a dark
+         app. Only Theme.StorePOS is overridden; the biometric host stays
+         transparent in both modes (defined in values/themes.xml). -->
+    <style name="Theme.StorePOS" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#221407</item>
+        <item name="android:statusBarColor">#221407</item>
+        <item name="android:navigationBarColor">#221407</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+</resources>

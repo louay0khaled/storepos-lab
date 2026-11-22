@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 1.5-A1: the window chrome wears the app's identity (Warm Artisan
+         cream #FAF2E3 — the artisanLightScheme background), never the old
+         iOS-gray #F5F5F7 flash on cold start. The dark values live in
+         values-night/themes.xml so dark mode gets dark chrome too. -->
+    <style name="Theme.StorePOS" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#FAF2E3</item>
+        <item name="android:statusBarColor">#FAF2E3</item>
+        <item name="android:navigationBarColor">#FAF2E3</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+
+    <!-- BiometricPromptActivity (v1.9.1): invisible host — the system
+         biometric prompt draws itself over this transparent window. -->
+    <style name="Theme.StorePOS.BiometricPrompt" parent="@android:style/Theme.Translucent.NoTitleBar">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowDisablePreview">true</item>
+    </style>
+</resources>
