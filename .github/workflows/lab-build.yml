@@ -1,0 +1,39 @@
+name: Build Lab APK (debug-signed)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Install SDK packages
+        run: |
+          SDKMANAGER=$(ls /usr/local/lib/android/sdk/cmdline-tools/*/bin/sdkmanager | sort -V | tail -1)
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          "$SDKMANAGER" "platforms;android-34" "build-tools;34.0.0"
+      - name: Build debug APK (fixed lab keystore, R8-minified)
+        shell: bash
+        run: |
+          set -o pipefail
+          gradle :app:assembleDebug --stacktrace --console=plain 2>&1 | tee build-full.log
+      - name: Deliver APK as release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create lab-latest app/build/outputs/apk/debug/app-debug.apk --title "StorePOS Lab — design trial" --notes "Design-lab trial build: 3 switchable design systems on the real engine." || gh release upload lab-latest app/build/outputs/apk/debug/app-debug.apk --clobber
