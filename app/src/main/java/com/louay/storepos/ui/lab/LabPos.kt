@@ -114,7 +114,7 @@ fun LabPosScreen(container: AppContainer, design: LabDesign) {
 
     fun cashCheckout() {
         if (cart.isEmpty()) return
-        posVm.checkout(null, PaymentModes.FULL, total) { announce(it) }
+        posVm.checkout(null, PaymentModes.FULL, total, onResult = { announce(it) })
     }
 
     fun onProductTap(product: ProductWithStock) {
@@ -179,7 +179,7 @@ fun LabPosScreen(container: AppContainer, design: LabDesign) {
             onPick = { customer ->
                 customerPicker = false
                 if (cart.isNotEmpty()) {
-                    posVm.checkout(customer, PaymentModes.CREDIT, 0.0) { announce(it) }
+                    posVm.checkout(customer, PaymentModes.CREDIT, 0.0, onResult = { announce(it) })
                 }
             }
         )
