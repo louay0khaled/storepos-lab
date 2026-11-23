@@ -59,6 +59,7 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SearchOff
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -1248,8 +1249,9 @@ fun PosScreen(
                 }
             }
 
-            // Persistent cart peek bar (1.5.1: the 64dp Design A bar —
-            // hold / held-list / clear-cart / currency now live in the
+            // Permanent cart dock (Round 2, 2026-11-23: the Square
+            // pattern — always-visible cart summary + huge cash button;
+            // hold / held-list / clear-cart / currency still live in the
             // checkout sheet, committee §1.3).
             if (!tabletPos) {
             CartSummaryBar(
@@ -1258,6 +1260,9 @@ fun PosScreen(
                 rateQuote = rateQuote,
                 displayUnit = displayUnit,
                 lastAddedName = if (cart.isNotEmpty()) lastAdded?.first else null,
+                recentSummary = cart.takeLast(2)
+                    .joinToString("  •  ") { "${it.displayName} ×${Numbers.qty(it.quantity)}" }
+                    .ifEmpty { null },
                 onUndoAdd = lastAdded?.let { added ->
                     {
                         // Clear BEFORE restoring: the restore re-fires
@@ -1830,19 +1835,17 @@ fun PosScreen(
 }
 
 /**
- * Bottom action zone (1.5.1, Design A — committee §1.3): the 64dp PEEK
- * bar that replaces the retired always-expanded cart. A cart cluster
- * (icon in a primaryContainer circle + count badge) whose tap opens
- * the checkout sheet through the same license gate as before; the
- * total at 20sp Bold — the largest money text on screen — pulsing on
- * change; a micro-line under it showing either the last-added line
- * with a «تراجع» undo (for ~4s after an add) or the secondary-currency
- * line; and the dominant ≥48dp «نقدي • [total]» direct-cash button —
- * the 2-tap cash sale is preserved exactly ([directCashCheckout] is
- * untouched). Hold / held-list / clear-cart / the currency toggle
- * moved into the checkout sheet.
+ * Design generalization Round 2 (owner-adopted 2026-11-23): the phone
+ * cart dock — the Square pattern from the design lab, in the Expressive
+ * skin. The cart is permanently visible at the foot of the POS screen:
+ * a recent-lines summary (or the last-added + undo row), the total as
+ * the largest figure, an «إتمام البيع» entry to the checkout sheet,
+ * and a huge full-width cash button carrying the total in its label —
+ * so the two-tap cash sale stays exactly two taps (product, then the
+ * big button). All actions run the exact same gated callbacks as the
+ * old 64dp peek bar; only the layout changed.
  *
- * While the cart is empty but parked sales exist, the bar instead
+ * While the cart is empty but parked sales exist, the dock instead
  * carries the held-resume affordance («استئناف»).
  */
 @Composable
@@ -1852,6 +1855,7 @@ private fun CartSummaryBar(
     rateQuote: RateQuote? = null,
     displayUnit: DisplayUnit = DisplayUnit.NEW,
     lastAddedName: String? = null,
+    recentSummary: String? = null,
     onUndoAdd: (() -> Unit)? = null,
     heldCount: Int = 0,
     onShowHeld: () -> Unit = {},
@@ -1906,127 +1910,189 @@ private fun CartSummaryBar(
                 )
             }
         } else {
-            Row(
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(64.dp)
-                    .padding(horizontal = 12.dp),
-                verticalAlignment = Alignment.CenterVertically
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                // Cart cluster: tap (with a non-empty cart) opens the
-                // checkout sheet via onCheckout's license gate.
-                Row(
-                    modifier = Modifier
-                        .clickable(enabled = enabled && !busy) { onCheckout() }
-                        .padding(end = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box {
-                        Box(
-                            modifier = Modifier
-                                .size(40.dp)
-                                .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.primaryContainer),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                Icons.Filled.ShoppingCart,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                modifier = Modifier.size(22.dp)
+                if (!enabled) {
+                    // Empty cart: one quiet hint line above the
+                    // (disabled) pay button.
+                    Text(
+                        "السلة فارغة — المس صنفًا للبيع",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(vertical = 4.dp)
+                    )
+                } else {
+                    // Top line: the last-added + undo row when armed
+                    // (the existing behaviour), otherwise the two most
+                    // recent cart lines as a quiet summary.
+                    if (lastAddedName != null && onUndoAdd != null) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                "أُضيف: $lastAddedName",
+                                style = TextStyle(
+                                    fontFamily = ThmanyahFamily,
+                                    fontSize = 12.sp
+                                ),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f, fill = false)
                             )
-                        }
-                        if (itemCount > 0) {
-                            Box(
-                                modifier = Modifier
-                                    .align(Alignment.TopEnd)
-                                    .clip(CircleShape)
-                                    .background(MaterialTheme.colorScheme.primary)
-                                    .padding(horizontal = 5.dp, vertical = 1.dp),
-                                contentAlignment = Alignment.Center
+                            TextButton(
+                                onClick = onUndoAdd,
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+                                modifier = Modifier.height(32.dp)
                             ) {
                                 Text(
-                                    Numbers.int(itemCount),
-                                    style = TextStyle(
-                                        fontFamily = ThmanyahFamily,
-                                        fontSize = 11.sp,
-                                        fontWeight = FontWeight.Bold
-                                    ),
-                                    color = MaterialTheme.colorScheme.onPrimary,
-                                    maxLines = 1,
-                                    softWrap = false
+                                    "تراجع",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.Bold
                                 )
                             }
                         }
-                    }
-                    Spacer(Modifier.size(8.dp))
-                    Column {
+                    } else if (recentSummary != null) {
                         Text(
-                            Currency.displayMoney(total, displayUnit),
+                            recentSummary,
                             style = TextStyle(
                                 fontFamily = ThmanyahFamily,
-                                fontSize = 20.sp,
-                                fontWeight = FontWeight.Bold
+                                fontSize = 12.sp
                             ),
-                            color = MaterialTheme.colorScheme.onSurface,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
-                            modifier = Modifier.graphicsLayer {
-                                scaleX = totalPulse
-                                scaleY = totalPulse
-                            }
+                            overflow = TextOverflow.Ellipsis
                         )
-                        if (lastAddedName != null && onUndoAdd != null) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
+                    }
+                    // Total row: cart cluster (tap opens the checkout
+                    // sheet via onCheckout's license gate, as before),
+                    // the total as the dock's largest figure, and the
+                    // explicit «إتمام البيع» entry to the sheet for
+                    // customer / partial / credit sales.
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Row(
+                            modifier = Modifier
+                                .clickable(enabled = enabled && !busy) { onCheckout() }
+                                .padding(end = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Box {
+                                Box(
+                                    modifier = Modifier
+                                        .size(40.dp)
+                                        .clip(CircleShape)
+                                        .background(MaterialTheme.colorScheme.primaryContainer),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        Icons.Filled.ShoppingCart,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        modifier = Modifier.size(22.dp)
+                                    )
+                                }
+                                if (itemCount > 0) {
+                                    Box(
+                                        modifier = Modifier
+                                            .align(Alignment.TopEnd)
+                                            .clip(CircleShape)
+                                            .background(MaterialTheme.colorScheme.primary)
+                                            .padding(horizontal = 5.dp, vertical = 1.dp),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text(
+                                            Numbers.int(itemCount),
+                                            style = TextStyle(
+                                                fontFamily = ThmanyahFamily,
+                                                fontSize = 11.sp,
+                                                fontWeight = FontWeight.Bold
+                                            ),
+                                            color = MaterialTheme.colorScheme.onPrimary,
+                                            maxLines = 1,
+                                            softWrap = false
+                                        )
+                                    }
+                                }
+                            }
+                            Spacer(Modifier.size(8.dp))
+                            Column {
                                 Text(
-                                    "أُضيف: $lastAddedName",
+                                    "المجموع",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1
+                                )
+                                Text(
+                                    Currency.displayMoney(total, displayUnit),
                                     style = TextStyle(
                                         fontFamily = ThmanyahFamily,
-                                        fontSize = 12.sp
-                                    ),
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier.weight(1f, fill = false)
-                                )
-                                TextButton(
-                                    onClick = onUndoAdd,
-                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
-                                    modifier = Modifier.height(32.dp)
-                                ) {
-                                    Text(
-                                        "تراجع",
-                                        style = MaterialTheme.typography.labelLarge,
+                                        fontSize = 24.sp,
                                         fontWeight = FontWeight.Bold
-                                    )
-                                }
+                                    ),
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    maxLines = 1,
+                                    modifier = Modifier.graphicsLayer {
+                                        scaleX = totalPulse
+                                        scaleY = totalPulse
+                                    }
+                                )
+                                Currency.secondaryLine(total, displayUnit, rateQuote?.sellOld)
+                                    ?.let { secondary ->
+                                        Text(
+                                            secondary,
+                                            style = TextStyle(
+                                                fontFamily = ThmanyahFamily,
+                                                fontSize = 12.sp
+                                            ),
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            maxLines = 1
+                                        )
+                                    }
                             }
-                        } else {
-                            Currency.secondaryLine(total, displayUnit, rateQuote?.sellOld)
-                                ?.let { secondary ->
-                                    Text(
-                                        secondary,
-                                        style = TextStyle(
-                                            fontFamily = ThmanyahFamily,
-                                            fontSize = 12.sp
-                                        ),
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        maxLines = 1
-                                    )
-                                }
+                        }
+                        Spacer(Modifier.weight(1f))
+                        TextButton(
+                            onClick = onCheckout,
+                            enabled = enabled && !busy
+                        ) {
+                            Text(
+                                "إتمام البيع",
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold
+                            )
                         }
                     }
                 }
-                Spacer(Modifier.weight(1f))
-                // The dominant action: the guarded DIRECT cash
+                // The dominant action: the huge full-width DIRECT cash
                 // completion — «نقدي • [total]» keeps the total inside
                 // the label (committee §1.3), so the 2-tap cash sale
-                // reads exactly what will be charged.
-                PrimaryButton(
-                    text = "نقدي • ${Currency.displayMoney(total, displayUnit)}",
+                // reads exactly what will be charged. It runs the same
+                // license-gated directCashCheckout as before.
+                Button(
                     onClick = onDirectCash,
                     enabled = enabled && !busy,
-                    modifier = Modifier.height(48.dp)
-                )
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(60.dp),
+                    shape = MaterialTheme.shapes.large,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary
+                    )
+                ) {
+                    Text(
+                        if (enabled) "نقدي • ${Currency.displayMoney(total, displayUnit)}" else "نقدي",
+                        style = TextStyle(
+                            fontFamily = ThmanyahFamily,
+                            fontSize = 19.sp,
+                            fontWeight = FontWeight.ExtraBold
+                        ),
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                }
             }
         }
     }

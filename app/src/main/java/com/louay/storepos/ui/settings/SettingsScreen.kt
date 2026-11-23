@@ -488,6 +488,7 @@ private fun themeSwatchOnColor(theme: com.louay.storepos.data.session.AppTheme):
         ?: com.louay.storepos.ui.theme.BrandIdentities.getValue(theme).light.onPrimary
 
 private fun themeArabicName(theme: com.louay.storepos.data.session.AppTheme): String = when (theme) {
+    com.louay.storepos.data.session.AppTheme.EXPRESSIVE -> "أزرق عصري"
     com.louay.storepos.data.session.AppTheme.WARM_ARTISAN -> "دافئ حرفي"
     com.louay.storepos.data.session.AppTheme.RAINBOW_RED -> "أحمر"
     com.louay.storepos.data.session.AppTheme.RAINBOW_ORANGE -> "برتقالي"
@@ -546,7 +547,7 @@ private fun ThemeSwatchCell(
             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
             maxLines = 1
         )
-        if (theme == com.louay.storepos.data.session.AppTheme.WARM_ARTISAN) {
+        if (theme == com.louay.storepos.data.session.AppTheme.EXPRESSIVE) {
             Text(
                 "الأساسي",
                 style = MaterialTheme.typography.labelSmall,
@@ -594,7 +595,7 @@ fun SettingsScreen(container: AppContainer) {
         .collectAsStateWithLifecycle(initialValue = ThemeMode.SYSTEM)
     // 1.4-dev.7 — chosen identity: base WARM_ARTISAN + 7 rainbow accents.
     val appTheme by container.settingsRepository.appTheme
-        .collectAsStateWithLifecycle(initialValue = com.louay.storepos.data.session.AppTheme.WARM_ARTISAN)
+        .collectAsStateWithLifecycle(initialValue = com.louay.storepos.data.session.AppTheme.EXPRESSIVE)
     val securityEnabled by container.settingsRepository.securityEnabled
         .collectAsStateWithLifecycle(initialValue = false)
     val biometricEnabled by container.settingsRepository.biometricEnabled

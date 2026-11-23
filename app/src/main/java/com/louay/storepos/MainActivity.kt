@@ -63,7 +63,7 @@ class MainActivity : ComponentActivity() {
             // The visual identity (Warm Artisan — the product's single
             // identity) — orthogonal to the light/dark mode above.
             val appTheme by container.settingsRepository.appTheme
-                .collectAsStateWithLifecycle(initialValue = AppTheme.WARM_ARTISAN)
+                .collectAsStateWithLifecycle(initialValue = AppTheme.EXPRESSIVE)
             val systemDark = isSystemInDarkTheme()
             val darkTheme = when (themeMode) {
                 ThemeMode.LIGHT -> false

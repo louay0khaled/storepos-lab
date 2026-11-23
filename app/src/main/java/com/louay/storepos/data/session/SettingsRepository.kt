@@ -40,6 +40,7 @@ enum class ThemeMode { LIGHT, DARK, SYSTEM }
  * install can never crash on a retired string.
  */
 enum class AppTheme {
+    EXPRESSIVE,
     WARM_ARTISAN,
     RAINBOW_RED, RAINBOW_ORANGE, RAINBOW_YELLOW, RAINBOW_GREEN,
     RAINBOW_BLUE, RAINBOW_INDIGO, RAINBOW_VIOLET
@@ -291,6 +292,8 @@ class SettingsRepository(private val context: Context) {
      */
     val appTheme: Flow<AppTheme> = context.settingsDataStore.data.map { prefs ->
         when (prefs[Keys.APP_THEME]) {
+            "EXPRESSIVE" -> AppTheme.EXPRESSIVE
+            "WARM_ARTISAN" -> AppTheme.WARM_ARTISAN
             "RAINBOW_RED" -> AppTheme.RAINBOW_RED
             "RAINBOW_ORANGE" -> AppTheme.RAINBOW_ORANGE
             "RAINBOW_YELLOW" -> AppTheme.RAINBOW_YELLOW
@@ -299,7 +302,7 @@ class SettingsRepository(private val context: Context) {
             "RAINBOW_INDIGO" -> AppTheme.RAINBOW_INDIGO
             "RAINBOW_VIOLET" -> AppTheme.RAINBOW_VIOLET
             // "WARM_ARTISAN", retired v1.9 identities, null, unknown.
-            else -> AppTheme.WARM_ARTISAN
+            else -> AppTheme.EXPRESSIVE
         }
     }
 

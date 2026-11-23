@@ -254,6 +254,92 @@ val artisanDarkScheme: ColorScheme = darkColorScheme(
     onErrorContainer = Color(0xFFF5C4B2)
 )
 
+// --------------------------------- Expressive identity (design lab, 2026-11-23)
+//
+// Owner-adopted 2026-11-23 (design-lab verdict): Material 3 Expressive,
+// lightened, on a fixed blue signature — the app's NEW DEFAULT identity.
+// Full standalone schemes in the Material You tonal manner (like the
+// rainbow themes): every role from the blue family. Warm Artisan and the
+// rainbow themes remain selectable in Settings — additive, never removed.
+
+/** Expressive, day — blue signature #1D6FB8. */
+val expressiveLightScheme: ColorScheme = lightColorScheme(
+    primary = Color(0xFF1D6FB8),
+    onPrimary = Color(0xFFFFFFFF),
+    primaryContainer = Color(0xFFD6E6F7),
+    onPrimaryContainer = Color(0xFF0B3556),
+    secondary = Color(0xFF52637A),
+    onSecondary = Color(0xFFFFFFFF),
+    secondaryContainer = Color(0xFFD9E2EE),
+    onSecondaryContainer = Color(0xFF1C2A3A),
+    tertiary = Color(0xFF147D74),
+    onTertiary = Color(0xFFFFFFFF),
+    tertiaryContainer = Color(0xFFCDEAE4),
+    onTertiaryContainer = Color(0xFF06332E),
+    background = Color(0xFFF7F9FC),
+    onBackground = Color(0xFF131A21),
+    surface = Color(0xFFFFFFFF),
+    onSurface = Color(0xFF131A21),
+    surfaceVariant = Color(0xFFE3EAF2),
+    onSurfaceVariant = Color(0xFF44515F),
+    surfaceDim = Color(0xFFDCE3EB),
+    surfaceBright = Color(0xFFFFFFFF),
+    surfaceContainerLowest = Color(0xFFFFFFFF),
+    surfaceContainerLow = Color(0xFFF1F5F9),
+    surfaceContainer = Color(0xFFEBF1F7),
+    surfaceContainerHigh = Color(0xFFE2EAF2),
+    surfaceContainerHighest = Color(0xFFD8E2ED),
+    inverseSurface = Color(0xFF1B2733),
+    inverseOnSurface = Color(0xFFEAF1F8),
+    inversePrimary = Color(0xFF9CC3EC),
+    outline = Color(0xFF75828F),
+    outlineVariant = Color(0xFFC3CEDA),
+    scrim = Color(0xFF000000),
+    error = Color(0xFFB23A26),
+    onError = Color(0xFFFFF3EC),
+    errorContainer = Color(0xFFF8DCD2),
+    onErrorContainer = Color(0xFF6E1F10)
+)
+
+/** Expressive, night — deep blue-grey world, bright blue signature. */
+val expressiveDarkScheme: ColorScheme = darkColorScheme(
+    primary = Color(0xFF9CC3EC),
+    onPrimary = Color(0xFF0B2C49),
+    primaryContainer = Color(0xFF144A75),
+    onPrimaryContainer = Color(0xFFD6E6F7),
+    secondary = Color(0xFFB9C8DA),
+    onSecondary = Color(0xFF24313F),
+    secondaryContainer = Color(0xFF3A4A5C),
+    onSecondaryContainer = Color(0xFFD9E2EE),
+    tertiary = Color(0xFF8FD8CC),
+    onTertiary = Color(0xFF06332E),
+    tertiaryContainer = Color(0xFF0F4C44),
+    onTertiaryContainer = Color(0xFFCDEAE4),
+    background = Color(0xFF0E141A),
+    onBackground = Color(0xFFDFE7EF),
+    surface = Color(0xFF0E141A),
+    onSurface = Color(0xFFDFE7EF),
+    surfaceVariant = Color(0xFF3A4754),
+    onSurfaceVariant = Color(0xFFC3CEDA),
+    surfaceDim = Color(0xFF0E141A),
+    surfaceBright = Color(0xFF333E49),
+    surfaceContainerLowest = Color(0xFF090E13),
+    surfaceContainerLow = Color(0xFF151D25),
+    surfaceContainer = Color(0xFF19222B),
+    surfaceContainerHigh = Color(0xFF232E38),
+    surfaceContainerHighest = Color(0xFF2E3A45),
+    inverseSurface = Color(0xFFDFE7EF),
+    inverseOnSurface = Color(0xFF27313B),
+    inversePrimary = Color(0xFF1D6FB8),
+    outline = Color(0xFF8B98A5),
+    outlineVariant = Color(0xFF3A4754),
+    scrim = Color(0xFF000000),
+    error = Color(0xFFE88A73),
+    onError = Color(0xFF3A1408),
+    errorContainer = Color(0xFF5A2418),
+    onErrorContainer = Color(0xFFF5C4B2)
+)
+
 // ------------------------------------------- Rainbow themes (1.4-dev.7.1)
 //
 // Seven ADDITIVE themes beside the base identity (owner: «إضافة للثيم
@@ -618,6 +704,27 @@ val rainbowVioletDark: ColorScheme = darkColorScheme(
 )
 
 val BrandIdentities: Map<AppTheme, BrandIdentity> = mapOf(
+    // Expressive — the NEW default identity (owner, design lab 2026-11-23).
+    AppTheme.EXPRESSIVE to BrandIdentity(
+        light = IdentityColors(
+            primary = Color(0xFF1D6FB8), onPrimary = Color(0xFFFFFFFF),
+            secondary = Color(0xFF52637A),
+            background = Color(0xFFF7F9FC), surface = Color(0xFFFFFFFF),
+            onSurface = Color(0xFF131A21),
+            surfaceVariant = Color(0xFFE3EAF2), onSurfaceVariant = Color(0xFF44515F),
+            outline = Color(0xFF75828F)
+        ),
+        dark = IdentityColors(
+            primary = Color(0xFF9CC3EC), onPrimary = Color(0xFF0B2C49),
+            secondary = Color(0xFFB9C8DA),
+            background = Color(0xFF0E141A), surface = Color(0xFF0E141A),
+            onSurface = Color(0xFFDFE7EF),
+            surfaceVariant = Color(0xFF3A4754), onSurfaceVariant = Color(0xFFC3CEDA),
+            outline = Color(0xFF8B98A5)
+        ),
+        exactLight = expressiveLightScheme,
+        exactDark = expressiveDarkScheme
+    ),
     // Warm Artisan — the product's single identity. The record mirrors
     // §1's seed roles (the backdrop reads it); the schemes are exact.
     AppTheme.WARM_ARTISAN to BrandIdentity(
@@ -784,7 +891,7 @@ val BrandIdentities: Map<AppTheme, BrandIdentity> = mapOf(
 // ---------------------------------------------------------------- Locals
 
 /** The active visual identity — a few components read it for gradient accents. */
-val LocalAppTheme = staticCompositionLocalOf { AppTheme.WARM_ARTISAN }
+val LocalAppTheme = staticCompositionLocalOf { AppTheme.EXPRESSIVE }
 
 /** The resolved light/dark boolean (after ThemeMode is applied) — used by theme previews. */
 val LocalDarkTheme = staticCompositionLocalOf { false }
@@ -804,7 +911,7 @@ private fun schemeFor(theme: AppTheme, dark: Boolean): ColorScheme {
 
 @Composable
 fun StorePosTheme(
-    appTheme: AppTheme = AppTheme.WARM_ARTISAN,
+    appTheme: AppTheme = AppTheme.EXPRESSIVE,
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit
 ) {
