@@ -281,11 +281,25 @@ fun SectionHeader(
     actionLabel: String? = null,
     onAction: (() -> Unit)? = null
 ) {
+    // Round 3 (2026-11-23): under EXPRESSIVE a small signature-blue
+    // bar leads the title — one accent that repeats across screens.
+    // Other identities render the header exactly as before.
+    val expressive = LocalAppTheme.current == AppTheme.EXPRESSIVE
     if (actionLabel != null && onAction != null) {
         Row(
             modifier = modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            if (expressive) {
+                Box(
+                    Modifier
+                        .width(4.dp)
+                        .height(22.dp)
+                        .clip(RoundedCornerShape(2.dp))
+                        .background(MaterialTheme.colorScheme.primary)
+                )
+                Spacer(Modifier.width(8.dp))
+            }
             Text(
                 title,
                 style = MaterialTheme.typography.headlineSmall,
@@ -293,6 +307,25 @@ fun SectionHeader(
                 modifier = Modifier.weight(1f)
             )
             TertiaryTextButton(text = actionLabel, onClick = onAction)
+        }
+    } else if (expressive) {
+        Row(
+            modifier = modifier,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                Modifier
+                    .width(4.dp)
+                    .height(22.dp)
+                    .clip(RoundedCornerShape(2.dp))
+                    .background(MaterialTheme.colorScheme.primary)
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(
+                title,
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.ExtraBold
+            )
         }
     } else {
         Text(
@@ -353,10 +386,16 @@ fun ArtisanHeaderBand(modifier: Modifier = Modifier) {
     val dark = LocalDarkTheme.current
     val colors = MaterialTheme.colorScheme
     val artisan = LocalAppTheme.current == AppTheme.WARM_ARTISAN
+    val expressive = LocalAppTheme.current == AppTheme.EXPRESSIVE
     val brush = if (dark) {
         Brush.verticalGradient(listOf(colors.surfaceContainerHigh, colors.background))
     } else if (artisan) {
         Brush.verticalGradient(listOf(colors.secondary, Color(0xFFE8B06F)))
+    } else if (expressive) {
+        // Round 3 (2026-11-23): the Expressive band is the signature
+        // blue itself melting into its container — the boldest header
+        // treatment in the app (POS + Dashboard).
+        Brush.verticalGradient(listOf(colors.primary, colors.primaryContainer))
     } else {
         Brush.verticalGradient(listOf(colors.secondary, colors.primaryContainer))
     }
@@ -465,21 +504,28 @@ fun PrimaryButton(
     enabled: Boolean = true,
     icon: ImageVector? = null
 ) {
+    // Round 3 (2026-11-23): under EXPRESSIVE the primary action wears
+    // the signature blue (primary) instead of the muted secondary —
+    // every screen's main action turns blue at this one point. Other
+    // identities keep their exact current treatment.
+    val expressive = LocalAppTheme.current == AppTheme.EXPRESSIVE
+    val container = if (expressive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary
+    val content = if (expressive) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSecondary
     val interaction = remember { MutableInteractionSource() }
     Button(
         onClick = onClick,
         enabled = enabled,
         modifier = modifier
             .animatedPress(interaction, pressedScale = PressSpec.Button)
-            .warmShadow(6.dp, CircleShape, MaterialTheme.colorScheme.secondary, spotAlpha = 0.40f)
+            .warmShadow(6.dp, CircleShape, container, spotAlpha = 0.40f)
             .height(56.dp),
         interactionSource = interaction,
         shape = CircleShape,
         colors = ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.secondary,
-            contentColor = MaterialTheme.colorScheme.onSecondary,
-            disabledContainerColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.4f),
-            disabledContentColor = MaterialTheme.colorScheme.onSecondary
+            containerColor = container,
+            contentColor = content,
+            disabledContainerColor = container.copy(alpha = 0.4f),
+            disabledContentColor = content
         ),
         elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp, pressedElevation = 0.dp)
     ) {

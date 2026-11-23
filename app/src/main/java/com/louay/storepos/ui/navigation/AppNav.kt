@@ -71,6 +71,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.louay.storepos.AppContainer
+import com.louay.storepos.data.session.AppTheme
 import com.louay.storepos.data.session.LicenseStatus
 import com.louay.storepos.data.session.SettingsRepository
 import com.louay.storepos.ui.auth.AuthScreen
@@ -83,6 +84,7 @@ import com.louay.storepos.ui.designsystem.LocalSoundEffects
 import com.louay.storepos.ui.designsystem.LogoImage
 import com.louay.storepos.ui.designsystem.animatedPress
 import com.louay.storepos.ui.designsystem.warmShadow
+import com.louay.storepos.ui.theme.LocalAppTheme
 import com.louay.storepos.ui.theme.ThmanyahFamily
 import com.louay.storepos.ui.theme.ThmanyahShopNameFamily
 import com.louay.storepos.ui.designsystem.rememberAppVersionName
@@ -506,8 +508,20 @@ private fun MainShell(container: AppContainer) {
             },
             topBar = {
                 if (onSection && section != null) {
+                    // Round 3 (2026-11-23): under EXPRESSIVE the section
+                    // title grows to a bold headline in the signature
+                    // blue — one bar, every screen. Other identities
+                    // keep the current quiet title.
+                    val expressiveBar = LocalAppTheme.current == AppTheme.EXPRESSIVE
                     TopAppBar(
-                        title = { Text(section.label) },
+                        title = {
+                            Text(
+                                section.label,
+                                style = if (expressiveBar) MaterialTheme.typography.headlineSmall
+                                else MaterialTheme.typography.titleLarge,
+                                fontWeight = if (expressiveBar) FontWeight.ExtraBold else FontWeight.Normal
+                            )
+                        },
                         navigationIcon = {
                             AnimatedIconButton(onClick = { scope.launch { drawerState.open() } }) {
                                 Icon(Icons.Filled.Menu, contentDescription = "القائمة")
@@ -524,7 +538,8 @@ private fun MainShell(container: AppContainer) {
                         },
                         colors = TopAppBarDefaults.topAppBarColors(
                             containerColor = MaterialTheme.colorScheme.background,
-                            titleContentColor = MaterialTheme.colorScheme.onSurface,
+                            titleContentColor = if (expressiveBar) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.onSurface,
                             navigationIconContentColor = MaterialTheme.colorScheme.onSurface,
                             actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant
                         )
